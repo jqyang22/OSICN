@@ -8,52 +8,6 @@ import scipy.io as sio
 import numpy as np
 import matplotlib.pyplot as plt
 
-
-def featureNormalize(X,type):
-
-    if type==1:
-        mu = np.mean(X,0)
-        X_norm = X-mu
-        sigma = np.std(X_norm,0)
-        X_norm = X_norm/sigma
-        return X_norm
-    elif type==2:
-        minX = np.min(X,0)
-        maxX = np.max(X,0)
-        X_norm = X-minX
-        # X_norm = int(X_norm/(maxX-minX))
-        X_norm = X_norm/(maxX-minX)
-        return X_norm
-    
-def PCANorm(X,num_PC):
-    mu = np.mean(X,0)
-    X_norm = X-mu
-    
-    Sigma = np.cov(X_norm.T)
-    [U, S, V] = np.linalg.svd(Sigma)   
-    XPCANorm = np.dot(X_norm,U[:,0:num_PC])
-    return XPCANorm
-    
-def MirrowCut(X,hw):
-
-    [row,col,nb_feature] = X.shape
-
-    X_extension = np.zeros((3*row,3*col,nb_feature))
-    
-    for i in range(0,nb_feature):
-        lr = np.fliplr(X[:,:,i])
-        ud = np.flipud(X[:,:,i])
-        lrud = np.fliplr(ud)
-        
-        l1 = np.concatenate((lrud,ud,lrud),axis=1)
-        l2 = np.concatenate((lr,X[:,:,i],lr),axis=1)
-        l3 = np.concatenate((lrud,ud,lrud),axis=1)
-        
-        X_extension[:,:,i] = np.concatenate((l1,l2,l3),axis=0)
-    
-    X_extension = X_extension[row-hw:2*row+hw,col-hw:2*col+hw,:]
-    
-    return X_extension
     
 def DrawResult(labels,imageID):
 
@@ -189,24 +143,7 @@ def DrawResult(labels,imageID):
     plt.axis( "off" )
     plt.imshow(X_result)
     return X_result
-    
-def CalAccuracy(predict,label):
-    n = label.shape[0]
-    OA = np.sum(predict==label)*1.0/n
-    correct_sum = np.zeros((max(label)+1))
-    reali = np.zeros((max(label)+1))
-    predicti = np.zeros((max(label)+1))
-    producerA = np.zeros((max(label)+1))
-    
-    for i in range(0,max(label)+1):
-        correct_sum[i] = np.sum(label[np.where(predict==i)]==i)
-        reali[i] = np.sum(label==i)
-        predicti[i] = np.sum(predict==i)
-        producerA[i] = correct_sum[i] / reali[i]
-   
-    Kappa = (n*np.sum(correct_sum) - np.sum(reali * predicti)) *1.0/ (n*n - np.sum(reali * predicti))
-    return OA,Kappa,producerA
-   
+       
 def HyperspectralSamples(dataID=1, timestep=4, w=24, num_PC=3, israndom=False, s1s2=2, seed=0):   
     if dataID==1:
         data = sio.loadmat('./PaviaU.mat')  # Dataset/PaviaU.mat
@@ -323,7 +260,7 @@ def HyperspectralSamples(dataID=1, timestep=4, w=24, num_PC=3, israndom=False, s
     XP_train = np.zeros((train_num_all,w,w,num_PC))
     Y_train = np.zeros((train_num_all,1))
     
-    X_test = np.zeros((sum(Y>0)[0]-train_num_all,timestep,nb_feature_perTime))  # 总数-train = test
+    X_test = np.zeros((sum(Y>0)[0]-train_num_all,timestep,nb_feature_perTime))
     XP_test = np.zeros((sum(Y>0)[0]-train_num_all,w,w,num_PC))
     Y_test = np.zeros((sum(Y>0)[0]-train_num_all,1))
 
