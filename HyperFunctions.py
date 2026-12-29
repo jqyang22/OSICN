@@ -210,7 +210,6 @@ def HyperspectralSamples(dataID=1, timestep=4, w=24, num_PC=3, israndom=False, s
     
     n_class = Y.max()
     
-  
     nb_feature_perTime = int(nb_feature/timestep)
 
     train_num_all = sum(train_num_array)
@@ -226,8 +225,6 @@ def HyperspectralSamples(dataID=1, timestep=4, w=24, num_PC=3, israndom=False, s
 
     XP = np.zeros((K,w,w,num_PC), dtype='float32')
 
-
-    # even w has no single centre pixel: the labelled pixel sits at (hw, hw), just below-right of the geometric centre
     if (w % 2 == 0):
         for i in range(1,K+1):
             index_row = int(np.ceil(i*1.0/col))
@@ -244,7 +241,6 @@ def HyperspectralSamples(dataID=1, timestep=4, w=24, num_PC=3, israndom=False, s
             patch = X_PCAMirrow[index_row - hw:index_row + hw + 1, index_col - hw:index_col + hw + 1, :]
             XP[i - 1, :, :, :] = patch
 
-    # israndom=True: seeded random per-class order; israndom=False: original pixel order
     rng = np.random.RandomState(seed)
     randomArray = list()
     for i in range(1,n_class+1):
@@ -310,4 +306,3 @@ def HyperspectralSamples(dataID=1, timestep=4, w=24, num_PC=3, israndom=False, s
 
 
     return X.astype('float32'),X_train.astype('float32'),X_test.astype('float32'),XP.astype('float32'),XP_train.astype('float32'),XP_test.astype('float32'),Y.astype(int),Y_train.astype(int),Y_test.astype(int)
-
